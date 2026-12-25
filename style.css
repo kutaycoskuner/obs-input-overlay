@@ -170,7 +170,6 @@ li {
 }
 
 .steps {
-    max-width: 720px;
     margin-bottom: 24px;
 }
 
@@ -189,7 +188,6 @@ strong {
 }
 
 details {
-    max-width: 720px;
     padding: 10px 0;
     border-top: 1px solid var(--line);
 }
