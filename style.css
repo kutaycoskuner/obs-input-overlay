@@ -1,0 +1,319 @@
+/* ---------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   ---------------------------------------------------------------------------------------
+   style.css : the download page, in the colours of the overlay's parchment theme
+   (themes/parchment.css on main). The bar at the bottom left looks as in imge. */
+
+:root {
+    --background: #0b141a;
+    --raised: #0f1e27;
+    --hover: #16303d;
+    --line: #24414f;
+    --text: #dfe8e8;
+    --dimmed: #8fa5ab;
+    --accent: #8cc7cf;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    position: relative; /* the bar sits at its end */
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+main,
+.hero,
+footer {
+    max-width: 1008px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* header */
+
+.hero {
+    padding-top: 56px;
+    text-align: center;
+}
+
+h1 {
+    margin: 0;
+    font-size: 40px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.intro {
+    max-width: 560px;
+    margin: 12px auto 32px;
+}
+
+/* sections */
+
+section {
+    margin-top: 48px;
+}
+
+h2 {
+    margin: 0 0 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* download */
+
+.card {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding: 20px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+}
+
+.card > div {
+    flex: 1 1 260px;
+}
+
+.detail {
+    margin: 4px 0 0;
+    color: var(--dimmed);
+    font-size: 14px;
+}
+
+.buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.button {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 14px;
+    color: var(--text);
+    background: var(--hover);
+    border: 1px solid var(--line);
+    font-weight: 600;
+}
+
+.button.primary,
+.button:hover {
+    border-color: var(--accent);
+    text-decoration: none;
+}
+
+.button.primary:hover {
+    background: var(--accent);
+    color: var(--background);
+}
+
+.size {
+    color: var(--dimmed);
+    font-weight: 400;
+    font-size: 14px;
+}
+
+.button.primary:hover .size {
+    color: inherit;
+}
+
+.after {
+    margin: 16px 0 0;
+    color: var(--dimmed);
+}
+
+/* installation guide */
+
+ol {
+    margin: 0;
+    padding-left: 24px;
+}
+
+li {
+    margin: 6px 0;
+}
+
+.steps {
+    max-width: 720px;
+    margin-bottom: 24px;
+}
+
+.steps li {
+    margin: 12px 0;
+    padding-left: 6px;
+}
+
+ol li::marker {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+strong {
+    font-weight: 600;
+}
+
+details {
+    max-width: 720px;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+}
+
+summary {
+    cursor: pointer;
+}
+
+summary:hover {
+    color: var(--accent);
+}
+
+details > ol,
+details > p {
+    margin: 10px 0 4px;
+    color: var(--dimmed);
+}
+
+code {
+    color: var(--text);
+    font-family: Consolas, "SF Mono", Menlo, monospace;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+/* themes */
+
+.themes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    align-items: end;
+}
+
+figure {
+    margin: 0;
+}
+
+figcaption {
+    margin-top: 8px;
+    color: var(--dimmed);
+    font-size: 14px;
+}
+
+/* features */
+
+.features {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.features li {
+    margin: 6px 0;
+}
+
+.features li::marker {
+    color: var(--accent);
+}
+
+/* footer */
+
+footer {
+    margin-top: 64px;
+    padding-top: 16px;
+    padding-bottom: 72px; /* room for the bar */
+    color: var(--dimmed);
+    font-size: 14px;
+    text-align: center;
+}
+
+footer p {
+    margin: 8px 0 0;
+}
+
+/* the bar at the bottom left */
+
+.bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 8px 14px 8px 8px;
+    background: var(--background);
+}
+
+@media (min-width: 1540px) { /* room beside the content: always in view, as in imge */
+    .bar {
+        position: fixed;
+    }
+}
+
+.bar a {
+    display: flex;
+    margin-right: 8px;
+    color: var(--text);
+    opacity: 0.8;
+    transition: transform 0.2s ease;
+}
+
+.bar a[hidden] {
+    display: none;
+}
+
+.bar a:hover,
+.bar a:focus-visible {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.bar svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+#bar-text {
+    padding-left: 8px;
+    color: var(--dimmed);
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .bar a {
+        transition: none;
+    }
+}

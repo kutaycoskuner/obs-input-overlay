@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<!-- ---------------------------------------------------------------------------------------
+  author          : Kutay Coskuner
+  ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+  last update     : 2026-12-25
+  disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                    Check outputs before relying on them.
+---------------------------------------------------------------------------------------- -->
+<!-- index.html : the download page (kutaycoskuner.github.io/obs-input-overlay).
+     The download buttons start at the releases page; page.js points them at the newest
+     release's files, matched by the data-suffix of each button. The bar at the bottom left
+     works as in imge: its text is the version, or the name of the icon the mouse is on. -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>OBS Input Overlay: your keys and mouse on stream</title>
+    <meta name="description" content="A free OBS addon for Windows that shows your keyboard and mouse live on stream. Themes, layouts, background blur, and nothing else to start.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="style.css">
+    <script src="page.js" defer></script>
+</head>
+<body>
+    <header class="hero">
+        <h1>OBS Input Overlay</h1>
+        <p class="intro">Shows your keyboard and mouse live on stream. It is a source inside OBS, with no other program to start or capture.</p>
+        <img src="parchment-full.webp" width="1847" height="512" alt="The overlay in the parchment theme: a full keyboard and a mouse on a torn deep blue sheet, W and Shift lit">
+    </header>
+
+    <main>
+        <section aria-labelledby="download-title">
+            <h2 id="download-title">Download</h2>
+            <article class="card">
+                <div>
+                    <h3>Windows</h3>
+                    <p class="detail">Windows 10 and 11, 64-bit, with OBS 31.1 or newer</p>
+                </div>
+                <div class="buttons">
+                    <a class="button primary" data-suffix="-win-x64-setup.exe" href="https://github.com/kutaycoskuner/obs-input-overlay/releases">Installer<span class="size"></span></a>
+                    <a class="button" data-suffix="-win-x64-portable.zip" href="https://github.com/kutaycoskuner/obs-input-overlay/releases">Zip<span class="size"></span></a>
+                </div>
+            </article>
+            <p class="after">Older versions are under <a href="https://github.com/kutaycoskuner/obs-input-overlay/releases">All releases</a>.</p>
+        </section>
+
+        <section aria-labelledby="install-title">
+            <h2 id="install-title">Install it step by step</h2>
+            <ol class="steps">
+                <li><strong>Check your OBS version.</strong> In OBS, open Help &rarr; About. It must be 31.1 or newer; if not, update OBS first.</li>
+                <li><strong>Download the installer</strong> with the button above.</li>
+                <li><strong>Close OBS.</strong></li>
+                <li><strong>Run the downloaded file.</strong> If Windows says it protected your PC, click More info &rarr; Run anyway: the installer isn't signed. Then allow it to make changes, accept the license and click Install. It finds the right folder by itself.</li>
+                <li><strong>Start OBS and add the overlay.</strong> In the Sources panel, click <strong>+</strong>, choose <strong>Keyboard &amp; Mouse Overlay</strong> and confirm. Press a key: it lights up.</li>
+                <li><strong>Limit it to your game.</strong> Until you do, the overlay shows everything you type in any window, passwords included. In the source's properties, switch on <strong>Only show input in these programs</strong>, choose your game under Open now and click <strong>Add it to the list</strong>. The game has to be running.</li>
+                <li><strong>Choose a look.</strong> In the same window, switch on <strong>Set the look here</strong> and pick a theme and a layout.</li>
+            </ol>
+
+            <details>
+                <summary>Install from the zip instead</summary>
+                <ol>
+                    <li>Close OBS and open the zip.</li>
+                    <li>Copy the folder <code>obs-input-overlay</code> from it into <code>C:\ProgramData\obs-studio\plugins</code>. Create the <code>plugins</code> folder if it is missing.</li>
+                    <li>Only for OBS 31 and 32: in the copied folder, create the folder <code>bin\64bit</code> and move <code>obs-input-overlay.dll</code> into it.</li>
+                    <li>Continue with step 5 above.</li>
+                </ol>
+            </details>
+            <details>
+                <summary>No key lights up in the game</summary>
+                <p>If the game or a macro tool runs as administrator, Windows hides its input from OBS. Run OBS as administrator too. Also check that the game is in the list from step 6.</p>
+            </details>
+            <details>
+                <summary>Update or uninstall</summary>
+                <p>To update, close OBS and run the new installer; your settings in OBS stay. To uninstall, close OBS and remove OBS Input Overlay in the Windows settings under Apps. If you used the zip, delete the copied folder.</p>
+            </details>
+        </section>
+
+        <section aria-labelledby="themes-title">
+            <h2 id="themes-title">Themes</h2>
+            <div class="themes">
+                <figure><img src="minimal.webp" width="1063" height="352" loading="lazy" alt="Thin outlines on see-through dark keys"><figcaption>minimal</figcaption></figure>
+                <figure><img src="parchment.webp" width="1127" height="416" loading="lazy" alt="Hand-drawn key lines on a torn deep blue sheet"><figcaption>parchment</figcaption></figure>
+                <figure><img src="starfield.webp" width="1088" height="378" loading="lazy" alt="Cyan outlines on a night sky"><figcaption>starfield</figcaption></figure>
+            </div>
+        </section>
+
+        <section aria-labelledby="features-title">
+            <h2 id="features-title">Features</h2>
+            <ul class="features">
+                <li>Full keyboard, a compact one, or only the left-hand side; with or without the mouse</li>
+                <li>Your own size, font, colors, slant and corners, set in OBS or tried out in a browser</li>
+                <li>No background, a color, a texture, or a blur of the game behind it</li>
+                <li>Can show input only in the programs you choose, so what you type elsewhere stays off the stream</li>
+                <li>Key presses go only to the overlay; nothing is stored or sent anywhere</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <a href="https://github.com/kutaycoskuner/obs-input-overlay/issues">Report a bug or request a feature</a> &middot;
+        <a href="https://github.com/kutaycoskuner/obs-input-overlay/blob/main/LICENSE">GPL-2.0 License</a>
+        <p>&copy; 2026 Kutay Coskuner</p>
+    </footer>
+
+    <nav class="bar" aria-label="Links">
+        <a href="https://github.com/kutaycoskuner/obs-input-overlay" target="_blank" rel="noopener noreferrer" aria-label="to github repository">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385c.6.105.825-.255.825-.57c0-.285-.015-1.23-.015-2.235c-3.015.555-3.795-.735-4.035-1.41c-.135-.345-.72-1.41-1.23-1.695c-.42-.225-1.02-.78-.015-.795c.945-.015 1.62.87 1.845 1.23c1.08 1.815 2.805 1.305 3.495.99c.105-.78.42-1.305.765-1.605c-2.67-.3-5.46-1.335-5.46-5.925c0-1.305.465-2.385 1.23-3.225c-.12-.3-.54-1.53.12-3.18c0 0 1.005-.315 3.3 1.23c.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23c.66 1.65.24 2.88.12 3.18c.765.84 1.23 1.905 1.23 3.225c0 4.605-2.805 5.625-5.475 5.925c.435.375.81 1.095.81 2.22c0 1.605-.015 2.895-.015 3.3c0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </a>
+        <a href="https://kutaycoskuner.github.io/port/computer_science" target="_blank" rel="noopener noreferrer" aria-label="other projects">
+            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" aria-hidden="true"><path d="M24 4 34 10V22L24 28 14 22V10ZM14 22 24 28V40L14 46 4 40V28ZM34 22 44 28V40L34 46 24 40V28Z"/></svg>
+        </a>
+        <a id="support" target="_blank" rel="noopener noreferrer" aria-label="buy me a coffee" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M10 15.5l-2.2-2.1a1.4 1.4 0 0 1 2-2l.2.2.2-.2a1.4 1.4 0 0 1 2 2z" fill="currentColor" stroke-width="1"/></svg>
+        </a>
+        <span id="bar-text"></span>
+    </nav>
+</body>
+</html>
