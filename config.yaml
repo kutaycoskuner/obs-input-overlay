@@ -1,0 +1,51 @@
+# Your settings for the overlay. After a change:
+#   1. python scripts/build_config.py --run     (writes config.js, which the page loads)
+#   2. reload the page
+# Every setting must stay in this file; the script says so if one is missing or misspelled.
+
+theme: minimal      # the look: minimal, parchment or starfield, or your own themes/<name>.css
+keymap: default     # what the keys do: keymaps/<name>.js
+
+layout: full        # full, compact (five short rows) or left (left hand only, for games)
+physical: null      # ansi, iso (tall Enter, extra key left of Z), or null: as the keymap says; only for layout full
+numpad: true        # draw the numpad; only for layout full
+mouse: true         # draw the mouse, right of the keyboard
+
+# null: every key. A list draws only those and crops to them, e.g. [KeyQ, KeyW, ShiftLeft].
+# The codes are listed in src/keyboards.js.
+keys: null
+
+# Your own look, on top of any theme. null: as the theme has it.
+style:
+  radius: null      # round corners: 0 square ... 0.5 fully round
+  slant: null       # degrees the keys, their text and the mouse lean, -25 to 25, e.g. 12
+  italic: null      # true or false: only the characters lean, the keys stay as they are
+  gap: null         # space between keys in key units, 0 to 0.5, e.g. 0.08
+  font: null        # a font installed on this PC, e.g. "Bahnschrift"
+  fontSize: null    # 1 is normal, 1.2 is 20% larger
+  background: null  # the board behind keys and mouse; null: as the theme has it
+                    #   none      nothing
+                    #   color     colors: background, below
+                    #   texture   the picture below
+                    #   blur      the blurred game; set its strength in OBS, in the source's properties
+  texture: stone.svg  # a picture in textures/ (svg, png, jpg, webp); one named card... is
+                      # stretched as a sheet with its own edge, others repeat
+  textureSize: 4      # width of the picture in keys before it repeats
+  textureColor: null # gives the picture, or the theme's board, this colour, e.g. "#7a1f1f"; null: its own
+  outline: null       # white or black: an edge round characters and lines, to stand out from the game
+  outlineWidth: 2     # its thickness in px, 0.5 to 8
+  outlineOpacity: 0.8 # 0 (invisible) to 1
+  colors:           # always in quotes: "#ffcc00", "#ffcc0080" (half see-through), "gold"
+    background: null  # the board
+    key: null
+    line: null
+    text: null
+    pressedKey: null
+    pressedText: null
+
+# Your own text on a key instead of the US label, e.g. { BracketLeft: "Ğ", Semicolon: "Ş" }
+labels: {}
+
+unit: 64            # px of one letter key at most; it shrinks to fit the source in OBS
+margin: null        # free space around the drawing in key units, e.g. 0.25; null: as the theme has it
+wheelMs: 150        # how long a wheel turn stays lit, in milliseconds (it has no release)

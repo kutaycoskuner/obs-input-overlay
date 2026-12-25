@@ -1,0 +1,200 @@
+/* -----------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   -----------------------------------------------------------------------------------------
+   base.css: where things are and how text fits in them, the same for every theme. No colours,
+   borders or effects (except the preview's backdrop): those are in themes/<name>.css, loaded
+   after this file, which may override anything here. Class names: src/overlay.js.
+   A theme that moves keys or the mouse (transform) must keep skewX(...) in it, or they lose their slant.
+   ----------------------------------------------------------------------------------------- */
+
+html,
+body {
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: transparent;
+}
+
+/* only in a normal browser, never in OBS: something to see light keys against */
+.is-preview body {
+	background: #3a3f47;
+}
+
+#overlay {
+	--gap: 0.08;
+	--slant: 4;
+	--font-style: normal;
+	--font-scale: 1;
+	--margin: 0.25;
+	--texture: none;
+	--texture-size: 4;
+	--board: rgba(16, 18, 22, 0.85);
+	--texture-color: gray;
+	--edge: transparent;
+	--edge-width: 2;
+	--edge-shadow: 0 0 transparent;
+	position: relative;
+	user-select: none;
+}
+
+#stage {
+	height: 100%;
+	overflow: hidden;
+}
+
+/* the board behind keys and mouse: empty unless the theme draws one */
+.frame {
+	position: absolute;
+	inset: 0;
+}
+
+/* config.style.background: a board of your own instead of the theme's */
+#overlay[data-background="none"] .frame {
+	display: none;
+}
+
+#overlay:is([data-background="color"], [data-background="texture"], [data-background="blur"]) .frame {
+	border: 0;
+	border-image: none;
+	border-radius: calc(var(--radius, 0) * var(--u));
+	box-shadow: none;
+	background: var(--board);
+}
+
+#overlay[data-background="texture"] .frame {
+	background: var(--texture) 0 0 / calc(var(--texture-size) * var(--u)), var(--board);
+}
+
+/* nobody sees an alpha of 0.02, but the addon blurs wherever the page isn't fully transparent */
+#overlay[data-background="blur"] .frame {
+	background: rgba(0, 0, 0, 0.02);
+}
+
+#overlay[data-background="card"] .frame {
+	border: calc(var(--u) * 0.6) solid transparent;
+	border-image: var(--texture) 60 fill / calc(var(--u) * 0.6) stretch;
+	background: none;
+	box-shadow: none;
+}
+
+/* config.style.textureColor: colorBoard in src/overlay.js */
+.board-color {
+	flood-color: var(--texture-color);
+	flood-opacity: 0.75;
+}
+
+/* the small mouse buttons are solid, so the board's colour doesn't show through them */
+#overlay[data-colored] .part:not(.is-pressed) rect:not(.edge) {
+	fill: color-mix(in srgb, var(--texture-color) 45%, var(--fill-solid));
+}
+
+/* config.style.outline: an edge round characters and lines, to stand out from any game */
+#overlay[data-outline="white"],
+#overlay[data-outline="black"] {
+	--edge-shadow: 0 0 0 calc(var(--edge-width) * 1px) var(--edge), inset 0 0 0 calc(var(--edge-width) * 1px) var(--edge);
+}
+
+#overlay :is(.key-label, .key-action) {
+	-webkit-text-stroke: calc(var(--edge-width) * 2px) var(--edge);
+	paint-order: stroke fill;
+}
+
+#overlay .part-label {
+	stroke: var(--edge);
+	stroke-width: calc(var(--edge-width) * var(--mouse-px) * 2px);
+	stroke-linejoin: round;
+	paint-order: stroke fill;
+}
+
+#overlay .edge {
+	fill: none;
+	stroke: var(--edge);
+	stroke-width: calc((var(--edge-width) * 2 + 1) * var(--mouse-px) * 1px);
+}
+
+/* on a pressed key the characters stand out by themselves */
+#overlay .is-pressed :is(.key-label, .key-action) {
+	-webkit-text-stroke-width: 0;
+}
+
+#overlay .is-pressed .part-label {
+	stroke: none;
+}
+
+.key,
+.mouse {
+	position: absolute;
+	box-sizing: border-box;
+	left: calc(var(--x) * var(--u));
+	top: calc(var(--y) * var(--u));
+	width: calc(var(--w) * var(--u));
+	height: calc(var(--h) * var(--u));
+}
+
+/* A tall key leans further out than its neighbours: --lean makes it narrower by as much. */
+.key {
+	--lean: calc(max(tan(var(--slant) * 1deg), tan(var(--slant) * -1deg)) * (var(--h) - 1) / 2);
+	left: calc((var(--x) + var(--lean)) * var(--u));
+	width: calc((var(--w) - var(--gap) - 2 * var(--lean)) * var(--u));
+	height: calc((var(--h) - var(--gap)) * var(--u));
+	padding: calc(var(--u) * 0.06) calc(var(--u) * 0.09);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.key,
+.mouse {
+	transform: skewX(calc(var(--slant) * -1deg));
+}
+
+.mouse svg {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.part-text {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	text-align: center;
+}
+
+.key-line {
+	position: absolute;
+	inset: -1px;
+}
+
+.key-label,
+.key-action,
+.part-label {
+	font-style: var(--font-style);
+}
+
+.key-label {
+	font-size: calc(var(--u) * 0.24 * var(--font-scale));
+	line-height: 1.1;
+	white-space: nowrap;
+}
+
+.key-action {
+	font-size: calc(var(--u) * 0.165 * var(--font-scale));
+	line-height: 1.15;
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	overflow-wrap: anywhere;
+}
+
+/* in the mouse picture's own units, not px on screen */
+.part-label {
+	font-size: calc(3.2px * var(--font-scale));
+}

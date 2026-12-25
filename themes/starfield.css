@@ -1,0 +1,69 @@
+/* -----------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   -----------------------------------------------------------------------------------------
+   starfield.css: a dark starfield, glowing cyan outlines and technical letters. Every glow takes
+   its colour from --line or --pressed-fill. Builds on minimal.css.
+   Font: Oxanium (fonts/Oxanium-OFL.txt).
+   ----------------------------------------------------------------------------------------- */
+
+@import "minimal.css";
+
+@font-face {
+	font-family: "Overlay Oxanium";
+	src: url("../fonts/Oxanium.ttf");
+	font-weight: 200 800;
+}
+
+#overlay {
+	--line: #57c8f2;
+	--fill: rgba(22, 52, 92, 0.42);
+	--fill-solid: #0f2442;
+	--text: #d5f1ff;
+	--pressed-fill: #6fe3ff;
+	--pressed-text: #04121f;
+	--radius: 0.1;
+	--margin: 0.45;
+	--font: "Overlay Oxanium", "Bahnschrift", sans-serif;
+	--glow: color-mix(in srgb, var(--line) 35%, transparent);
+	font-weight: 500;
+}
+
+.frame {
+	box-sizing: border-box;
+	border: 1px solid var(--glow);
+	border-radius: calc(var(--u) * 0.22);
+	background:
+		url("../textures/stars.svg") 0 0 / calc(var(--u) * 8) calc(var(--u) * 8),
+		radial-gradient(ellipse at 18% 15%, rgba(82, 48, 150, 0.5), transparent 55%),
+		radial-gradient(ellipse at 85% 90%, rgba(18, 96, 138, 0.5), transparent 55%),
+		rgba(5, 8, 22, 0.93);
+}
+
+.key {
+	box-shadow: var(--edge-shadow), inset 0 0 calc(var(--u) * 0.14) var(--glow);
+	transition: box-shadow 0.15s ease-out;
+}
+
+.key.is-pressed {
+	box-shadow: 0 0 calc(var(--u) * 0.28) var(--pressed-fill);
+	transition: none;
+}
+
+.key.is-released {
+	animation: key-dims 0.15s ease-out;
+}
+
+.part.is-pressed path,
+.part.is-pressed rect {
+	filter: drop-shadow(0 0 2px var(--pressed-fill));
+}
+
+@keyframes key-dims {
+	from {
+		background-color: var(--pressed-fill);
+	}
+}

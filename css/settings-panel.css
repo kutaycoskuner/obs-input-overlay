@@ -1,0 +1,106 @@
+/* -----------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   -----------------------------------------------------------------------------------------
+   settings-panel.css: the settings panel under the preview (src/settings-panel.js). Loaded only
+   in a browser, so nothing here can reach OBS. Its look doesn't follow the overlay's theme.
+   ----------------------------------------------------------------------------------------- */
+
+body {
+	display: flex;
+	flex-direction: column;
+}
+
+#stage {
+	flex: 1;
+	min-height: 0;
+}
+
+#settings-panel {
+	flex: none;
+	max-height: 60vh;
+	overflow: auto;
+	box-sizing: border-box;
+	padding: 8px 16px;
+	background: #1d2025;
+	border-top: 1px solid #4a5058;
+	color: #e4e6e9;
+	color-scheme: dark;
+	font: 13px/1.4 system-ui, sans-serif;
+}
+
+#settings-panel summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.panel-groups {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+	gap: 4px 28px;
+}
+
+#settings-panel h2 {
+	margin: 10px 0 4px;
+	font-size: 13px;
+	color: #a9b0b9;
+}
+
+#settings-panel p {
+	margin: 4px 0;
+	color: #a9b0b9;
+}
+
+.panel-row {
+	display: grid;
+	grid-template-columns: 110px 1fr 24px;
+	align-items: center;
+	gap: 8px;
+	min-height: 28px;
+}
+
+.panel-inputs {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+}
+
+.panel-inputs input[type="text"],
+.panel-inputs input[type="range"],
+.panel-inputs select {
+	flex: 1;
+	min-width: 0;
+}
+
+.panel-inputs input[type="color"] {
+	flex: none;
+	width: 36px;
+	height: 22px;
+	padding: 0;
+}
+
+.panel-inputs output {
+	width: 34px;
+	text-align: right;
+}
+
+.panel-row button {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font-size: 16px;
+	cursor: pointer;
+}
+
+.panel-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 10px;
+}

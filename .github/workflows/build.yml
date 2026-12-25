@@ -1,0 +1,41 @@
+# build.yml -- CI: builds the addon and runs its test on a fresh Windows machine.
+#
+# Uses the same entry point as a person would (scripts/tasks.py) with the vs-release preset, so
+# a green run means the documented steps work.
+
+name: build
+
+on:
+  push:
+    branches: ["**"]        # not for tags: release.yml builds those
+  pull_request:
+  workflow_dispatch:        # the "Run workflow" button on GitHub
+
+# The run's token may only read the code; nothing here writes to the repository.
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows (Visual Studio 2022)
+    runs-on: windows-2022   # not "latest": the preset needs Visual Studio 2022
+    steps:
+      # The repository uses SHA-256 commit ids. actions/checkout starts from an empty SHA-1
+      # repository and can't fetch a 64-character id, so clone instead: a clone takes the id
+      # format from GitHub. Git logs in with the run's own token, sent as a header for each
+      # command, so it never appears in the URL, the log or the config.
+      - name: Get the code
+        shell: pwsh
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true  # stop at the first failing git
+          $login = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:TOKEN"))
+          $auth = "http.extraheader=AUTHORIZATION: basic $login"
+          git -c $auth clone --no-checkout --depth 1 "https://github.com/${{ github.repository }}.git" .
+          git -c $auth fetch --depth 1 origin ${{ github.sha }}
+          git checkout --detach ${{ github.sha }}
+
+      - name: Build and test
+        run: python scripts/tasks.py --test --preset vs-release

@@ -1,0 +1,28 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {
+      "name": "my-compiler",
+      "hidden": true,
+      "description": "MSYS2 CLANG64: set MSYS2_ENV to your clang64 folder.",
+      "environment": {
+        "MSYS2_ENV": "C:/msys64/clang64",
+        "PATH": "$env{MSYS2_ENV}/bin;$penv{PATH}"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "$env{MSYS2_ENV}/bin/clang++.exe",
+        "CMAKE_MAKE_PROGRAM": "$env{MSYS2_ENV}/bin/ninja.exe"
+      }
+    },
+    { "name": "dev-debug", "displayName": "Debug (my compiler)", "inherits": ["debug", "my-compiler"] },
+    { "name": "dev-release", "displayName": "Release (my compiler)", "inherits": ["release", "my-compiler"] }
+  ],
+  "buildPresets": [
+    { "name": "dev-debug", "configurePreset": "dev-debug" },
+    { "name": "dev-release", "configurePreset": "dev-release" }
+  ],
+  "testPresets": [
+    { "name": "dev-debug", "configurePreset": "dev-debug", "output": { "outputOnFailure": true } },
+    { "name": "dev-release", "configurePreset": "dev-release", "output": { "outputOnFailure": true } }
+  ]
+}

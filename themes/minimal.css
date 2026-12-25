@@ -1,0 +1,78 @@
+/* -----------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   -----------------------------------------------------------------------------------------
+   minimal.css: the bare theme: thin outlines, readable text, one pressed state, no animation.
+   Other themes build on it with @import and change only what differs. Class names and
+   variables: src/overlay.js.
+   ----------------------------------------------------------------------------------------- */
+
+#overlay {
+	--line: rgba(255, 255, 255, 0.6);
+	--fill: rgba(0, 0, 0, 0.45);
+	--fill-solid: #1f2226;
+	--mouse-fill: var(--fill);
+	--text: #fff;
+	--pressed-fill: #fff;
+	--pressed-text: #000;
+	--radius: 0;
+	--font: system-ui, sans-serif;
+
+	color: var(--text);
+	font-family: var(--font);
+}
+
+.key {
+	background: var(--fill);
+	box-shadow: var(--edge-shadow);
+	border: 1px solid var(--line);
+	border-radius: calc(var(--radius) * var(--u));
+}
+
+.mouse-body,
+.part path,
+.part rect {
+	fill: var(--mouse-fill);
+	stroke: var(--line);
+	stroke-width: 0.5;
+}
+
+/* solid: these lie on the body's outline */
+.part rect {
+	fill: var(--fill-solid);
+}
+
+.part-label {
+	fill: var(--text);
+}
+
+/* a binding with a category: its colour on the outline */
+.key.is-colored {
+	border-color: var(--key-col);
+}
+
+.part.is-colored path,
+.part.is-colored rect {
+	stroke: var(--key-col);
+}
+
+.key.is-pressed {
+	background: var(--pressed-fill);
+	color: var(--pressed-text);
+}
+
+.part.is-pressed path,
+.part.is-pressed rect {
+	fill: var(--pressed-fill);
+}
+
+.part.is-pressed .part-label {
+	fill: var(--pressed-text);
+}
+
+.part-text.is-pressed {
+	color: var(--pressed-text);
+}

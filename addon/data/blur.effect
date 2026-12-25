@@ -1,0 +1,81 @@
+// -----------------------------------------------------------------------------------------
+//   author          : Kutay Coskuner
+//   ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+//   last update     : 2026-12-25
+//   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+//                     Check outputs before relying on them.
+// -----------------------------------------------------------------------------------------
+// blur.effect -- blurs the picture behind the overlay (OBS effect format, close to HLSL).
+// Used by addon/src/overlay-source.cpp, installed in the addon's data folder.
+//
+//   Blur    one direction of a Gaussian blur; run once sideways and once downwards
+//   Behind  draws the blurred picture where the overlay's page isn't transparent
+// -----------------------------------------------------------------------------------------
+
+uniform float4x4 ViewProj;
+uniform texture2d image;      // Blur: the picture; Behind: the page
+uniform texture2d background; // Behind: the blurred picture of the whole canvas
+uniform float2 tap;           // Blur: from one sample to the next, as a part of the picture
+
+sampler_state linear_clamp {
+	Filter    = Linear;
+	AddressU  = Clamp;
+	AddressV  = Clamp;
+};
+
+struct VertIn {
+	float4 pos : POSITION;
+	float2 uv  : TEXCOORD0;
+};
+
+struct VertOut {
+	float4 pos  : POSITION;
+	float2 uv   : TEXCOORD0;
+	float2 canvas : TEXCOORD1; // where on the canvas this is, 0 to 1
+};
+
+VertOut VSDraw(VertIn v)
+{
+	VertOut o;
+	o.pos = mul(float4(v.pos.xyz, 1.0), ViewProj);
+	o.uv = v.uv;
+	o.canvas = float2(0.5 + 0.5 * o.pos.x / o.pos.w, 0.5 - 0.5 * o.pos.y / o.pos.w);
+	return o;
+}
+
+float4 PSBlur(VertOut v) : TARGET
+{
+	float4 sum = float4(0.0, 0.0, 0.0, 0.0);
+	float total = 0.0;
+	for (int i = -24; i <= 24; i++) {
+		float weight = exp(-0.5 * i * i / 92.0); // sigma 9.6 samples: 24 are 2.5 sigma
+		sum += image.SampleLevel(linear_clamp, v.uv + tap * i, 0.0) * weight;
+		total += weight;
+	}
+	return sum / total;
+}
+
+float4 PSBehind(VertOut v) : TARGET
+{
+	// 64: even the page's faintest fill (alpha 0.02, "background: none") counts as a key
+	float shape = saturate(image.Sample(linear_clamp, v.uv).a * 64.0);
+	return background.Sample(linear_clamp, v.canvas) * shape;
+}
+
+technique Blur
+{
+	pass
+	{
+		vertex_shader = VSDraw(v);
+		pixel_shader  = PSBlur(v);
+	}
+}
+
+technique Behind
+{
+	pass
+	{
+		vertex_shader = VSDraw(v);
+		pixel_shader  = PSBehind(v);
+	}
+}

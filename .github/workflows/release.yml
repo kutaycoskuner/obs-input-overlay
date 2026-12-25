@@ -1,0 +1,94 @@
+# release.yml -- builds the downloads: obs-input-overlay-<v>-win-x64-setup.exe and
+# obs-input-overlay-<v>-win-x64-portable.zip.
+#
+# Runs the same entry point as a person would: scripts/tasks.py --installer.
+# Started by hand (Actions > release > Run workflow): the files are uploaded to the run's page
+# (Artifacts), for testing. Started by pushing a tag like v0.11.0: the tag must match VERSION in
+# addon/CMakeLists.txt, then the same, then a GitHub Release with both files is created for that
+# tag, or its files are replaced if it exists already.
+
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:        # the "Run workflow" button on GitHub
+
+# Read-only by default; only the release job below may write (to create the Release).
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows installer
+    runs-on: windows-2022   # not "latest": the preset needs Visual Studio 2022
+    steps:
+      # Clone instead of actions/checkout: the repository uses SHA-256 ids, see build.yml.
+      - name: Get the code
+        shell: pwsh
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $login = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("x-access-token:$env:TOKEN"))
+          $auth = "http.extraheader=AUTHORIZATION: basic $login"
+          git -c $auth clone --no-checkout --depth 1 "https://github.com/${{ github.repository }}.git" .
+          git -c $auth fetch --depth 1 origin ${{ github.sha }}
+          git checkout --detach ${{ github.sha }}
+
+      # A tag on the wrong commit would publish packages that carry another version.
+      - name: Compare the tag with the version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: |
+          $version = [regex]::Match((Get-Content addon/CMakeLists.txt -Raw), 'project\(obs-input-overlay VERSION ([0-9.]+)').Groups[1].Value
+          $tag = $env:GITHUB_REF_NAME.Substring(1)
+          if ($tag -ne $version) {
+            Write-Output "::error::tag v$tag doesn't match VERSION $version in addon/CMakeLists.txt"
+            exit 1
+          }
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build, test and pack
+        run: python scripts/tasks.py --installer --preset vs-release
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: obs-input-overlay-windows
+          path: |
+            dist/*-setup.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: windows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write       # creating the Release is the one write in this workflow
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          path: files
+          merge-multiple: true
+
+      # A release made by hand, or by an earlier run of this tag, gets the files replaced
+      # instead of the job failing; title and notes written on GitHub stay as they are.
+      - name: Create the release, or update its files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            echo "release $TAG exists: replacing its files"
+            gh release upload "$TAG" files/* --repo "$REPO" --clobber
+          else
+            gh release create "$TAG" files/* --repo "$REPO" \
+              --title "OBS Input Overlay $TAG" --generate-notes
+          fi

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<!--
+  author          : Kutay Coskuner
+  ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+  last update     : 2026-12-25
+  disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                    Check outputs before relying on them.
+
+  index.html: the keyboard and mouse overlay, shown in OBS by our addon (addon/).
+  Opens as a local file: plain script tags only (fetch and ES modules are blocked on file://).
+  Loads config.js first, then the theme it names, then the keymap and the scripts in order.
+  In OBS the addon's events drive it (src/obs-input.js); in a normal browser it runs as a
+  preview, driven by the page's own keys and mouse (src/demo-input.js), with a settings panel
+  (src/settings-panel.js).
+  ?theme=<name> in the address shows another theme without changing the settings.
+  In OBS, settings made in the source's properties go on top of config.js. The addon sends them
+  as CSS, which OBS adds once this page has loaded, so drawing waits for it.
+  config.js is generated: the settings are in config.yaml (scripts/build_config.py).
+-->
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Input overlay</title>
+	<link rel="stylesheet" href="css/base.css">
+	<script src="config.js"></script>
+</head>
+<body>
+	<div id="stage"><div id="overlay"></div></div>
+	<script>
+		(function () {
+			const config = window.OVERLAY_CONFIG;
+			// names become file paths, so only plain file names are accepted
+			const fileName = (name) => (/^[\w-]+$/.test(name || '') ? name : null);
+
+			const asked = new URLSearchParams(location.search).get('theme');
+			if (fileName(asked)) config.theme = asked;
+
+			function addStylesheet(href) {
+				return new Promise((resolve) => {
+					const link = document.createElement('link');
+					link.rel = 'stylesheet';
+					link.href = href;
+					link.onload = () => resolve(link);
+					link.onerror = () => {
+						link.remove();
+						resolve(null);
+					};
+					document.head.append(link);
+				});
+			}
+
+			let theme = null; // its <link>
+			/** Shows a theme in place of the one before; false, and no change, if there is no such file. */
+			async function loadTheme(name) {
+				const next = fileName(name) && (await addStylesheet(`themes/${name}.css`));
+				if (!next) return false;
+				if (theme) theme.remove();
+				theme = next;
+				return true;
+			}
+			window.OverlayPage = { loadTheme };
+
+			/** The settings in the addon's CSS, {} if none are switched on; null for any other CSS. */
+			function addonSettings(css) {
+				const found = /\/\*obs-input-overlay (\{.*\})\*\//s.exec(css);
+				return found && JSON.parse(found[1]);
+			}
+
+			/** Calls start(settings) when the addon's CSS is there, or after 1 s without (another source). */
+			function waitForAddon(start) {
+				const done = (settings) => {
+					observer.disconnect();
+					clearTimeout(timer);
+					start(settings);
+				};
+				const observer = new MutationObserver(() => {
+					for (const style of document.head.querySelectorAll('style')) {
+						const settings = addonSettings(style.textContent);
+						if (settings) return done(settings);
+					}
+				});
+				observer.observe(document.head, { childList: true });
+				const timer = setTimeout(done, 1000, {});
+			}
+
+			const keymap = `keymaps/${fileName(config.keymap) || 'default'}.js`;
+			async function start({ style, ...settings }) {
+				Object.assign(config, settings);
+				config.style = { ...config.style, ...style };
+				if (!(await loadTheme(config.theme))) await loadTheme('minimal'); // drawing reads the theme
+				const scripts = [keymap, 'src/keyboards.js', 'src/overlay.js', 'src/obs-input.js', 'src/demo-input.js'];
+				if (!window.obsstudio) {
+					await addStylesheet('css/settings-panel.css');
+					scripts.push('src/settings-panel.js');
+				}
+				for (const src of scripts) {
+					const script = document.createElement('script');
+					script.src = src;
+					script.async = false; // run in this order
+					document.body.append(script);
+				}
+			}
+
+			if (window.obsstudio) waitForAddon(start);
+			else start({});
+		})();
+	</script>
+</body>
+</html>
