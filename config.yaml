@@ -28,11 +28,12 @@ style:
                     #   color     colors: background, below
                     #   texture   the picture below
                     #   blur      the blurred game; set its strength in OBS, in the source's properties
-  texture: stone.svg  # a picture in textures/ (svg, png, jpg, webp); one named card... is
+  texture: card.webp  # a picture in textures/ (svg, png, jpg, webp); one named card... is
                       # stretched as a sheet with its own edge, others repeat
   textureSize: 4      # width of the picture in keys before it repeats
   textureColor: null # gives the picture, or the theme's board, this colour, e.g. "#7a1f1f"; null: its own
-  outline: null       # white or black: an edge round characters and lines, to stand out from the game
+  outline: null       # white, black or none: an edge round characters and lines, to stand out from the
+                      # game; null: none for the keyboard, black for the action history
   outlineWidth: 2     # its thickness in px, 0.5 to 8
   outlineOpacity: 0.8 # 0 (invisible) to 1
   colors:           # always in quotes: "#ffcc00", "#ffcc0080" (half see-through), "gold"
@@ -46,6 +47,13 @@ style:
 # Your own text on a key instead of the US label, e.g. { BracketLeft: "Ğ", Semicolon: "Ş" }
 labels: {}
 
-unit: 64            # px of one letter key at most; it shrinks to fit the source in OBS
+# The action history: the list of your last keys and clicks, a source of its own in OBS. It lists
+# the keys of the layout above, and the mouse if that is on.
+history:
+  unit: 44          # px of one key, as unit below is for the keyboard
+  lines: 8          # how many actions at most, 1 to 30
+  seconds: 4        # how long one stays after its key went up, 0 to 60; 0: until newer ones push it out
+
+unit: 64            # the scale: px of one letter key; it shrinks to fit a source of a fixed size in OBS
 margin: null        # free space around the drawing in key units, e.g. 0.25; null: as the theme has it
 wheelMs: 150        # how long a wheel turn stays lit, in milliseconds (it has no release)

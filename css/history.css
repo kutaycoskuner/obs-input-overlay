@@ -1,0 +1,79 @@
+/* -----------------------------------------------------------------------------------------
+     author          : Kutay Coskuner
+     ai-contributors : Claude Opus 5.6 (claude-opus-5-6)
+     last update     : 2026-12-25
+     disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
+                       Check outputs before relying on them.
+   -----------------------------------------------------------------------------------------
+   history.css: the lines of the action history (src/history.js), on top of base.css. Its keys are
+   the .key of the themes, but as wide as their text and in a line instead of on a keyboard.
+   Loaded by index.html only for the history. --around (margin) and --line-height, both in key
+   units, are set by src/history.js.
+   ----------------------------------------------------------------------------------------- */
+
+.history {
+	position: absolute;
+	inset: calc(var(--around) * var(--u));
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end; /* the newest at the bottom, also while there are few */
+	align-items: flex-start;
+}
+
+.history-row {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: calc(var(--u) * 0.12);
+	height: calc(var(--line-height) * var(--u));
+	white-space: nowrap;
+	transform: skewX(calc(var(--slant) * -1deg)); /* the whole line leans, with its signs */
+	transition: opacity 0.5s linear; /* FADE_MS in src/history.js */
+}
+
+/* a plate behind each line, so that its signs can be read over any game, too */
+.history-row::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	inset: calc(var(--gap) * var(--u) / -2) calc(var(--u) * -0.12);
+	border-radius: calc(var(--radius, 0) * var(--u));
+	background: var(--line-board, rgba(16, 18, 22, 0.8));
+}
+
+/* config.style.background: a board of your own, or none */
+#overlay:not([data-background=""]) .history-row::before {
+	display: none;
+}
+
+.history-row.is-gone {
+	opacity: 0;
+}
+
+#overlay .history-row .key {
+	position: relative;
+	isolation: isolate; /* keeps what a theme draws below the text inside the key */
+	left: auto;
+	top: auto;
+	width: auto;
+	min-width: calc((var(--line-height) - var(--gap)) * var(--u));
+	height: calc((var(--line-height) - var(--gap)) * var(--u));
+	padding: 0 calc(var(--u) * 0.22);
+	align-items: center;
+	justify-content: center;
+	transform: none;
+}
+
+/* one line of text per key, so it can be larger than on the keyboard */
+#overlay .history-row .key-label {
+	font-size: calc(var(--u) * 0.36 * var(--font-scale));
+}
+
+/* the board shows only while there is something on it */
+.frame {
+	transition: opacity 0.3s linear;
+}
+
+#overlay[data-empty] .frame {
+	opacity: 0;
+}

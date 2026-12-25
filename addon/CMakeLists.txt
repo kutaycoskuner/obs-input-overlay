@@ -20,7 +20,7 @@
 
 cmake_minimum_required(VERSION 3.24)
 # the version of the packages; a release's tag must match it (.github/workflows/release.yml)
-project(obs-input-overlay VERSION 0.11.0 LANGUAGES CXX)
+project(obs-input-overlay VERSION 0.12.0 LANGUAGES CXX)
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
 	message(FATAL_ERROR "Needs a 64-bit Windows compiler, this one isn't: ${CMAKE_CXX_COMPILER}")

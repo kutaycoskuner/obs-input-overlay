@@ -27,6 +27,7 @@
 	--pressed-text: #08202d;
 	--radius: 0.13;
 	--margin: 0.75;
+	--line-board: none; /* the sheet is behind all lines (action history) */
 	--font: "Overlay Garamond", Georgia, serif;
 	--cut: max(4px, calc(var(--radius) * var(--u)));
 }

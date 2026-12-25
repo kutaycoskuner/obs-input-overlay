@@ -8,7 +8,7 @@
 // settings-panel.js -- try settings live in a browser, then save them as config.yaml. A page
 // opened from disk can't write files, so the file is a download that replaces the project's own.
 // Changes are gone after a reload. index.html loads this only in a browser, never in OBS.
-// Needs src/overlay.js; looks: css/settings-panel.css.
+// Needs src/overlay.js or src/history.js; looks: css/settings-panel.css.
 // -----------------------------------------------------------------------------------------
 
 (function () {
@@ -18,22 +18,31 @@
 
 	// A page on disk can't list its folders, so these are the files the project comes with.
 	const THEMES = ['minimal', 'parchment', 'starfield'];
-	const TEXTURES = ['stone.svg', 'stars.svg', 'card.webp'];
+	const TEXTURES = ['card.webp', 'stars.svg'];
 	const FONTS = ['Bahnschrift', 'Segoe UI', 'Consolas', 'Georgia', 'Cambria', 'Impact', 'Arial'];
 
 	// key: place in the config. css: the theme's own value, shown while the setting is null.
 	// solid: a colour without opacity. optional: may be null, "as the theme has it". Limits as in scripts/build_config.py.
+	const isHistory = window.OverlayPage.isHistory;
+	const SCALE = { key: isHistory ? 'history.unit' : 'unit', label: 'Scale (px per key)', type: 'range', min: 16, max: 160, step: 1 };
 	const GROUPS = {
+		...(isHistory && {
+			History: [
+				SCALE,
+				{ key: 'history.lines', label: 'Lines', type: 'range', min: 1, max: 30, step: 1 },
+				{ key: 'history.seconds', label: 'Seconds (0: stay)', type: 'range', min: 0, max: 60, step: 1 }
+			]
+		}),
 		Layout: [
+			...(isHistory ? [] : [SCALE]),
 			{ key: 'theme', label: 'Theme', type: 'select', options: THEMES },
 			{ key: 'layout', label: 'Layout', type: 'select', options: ['full', 'compact', 'left'] },
 			{ key: 'numpad', label: 'Numpad (full only)', type: 'checkbox' },
-			{ key: 'mouse', label: 'Mouse', type: 'checkbox' },
-			{ key: 'unit', label: 'Key size (px)', type: 'range', min: 16, max: 160, step: 1 }
+			{ key: 'mouse', label: 'Mouse', type: 'checkbox' }
 		],
 		Characters: [
 			{ key: 'style.font', label: 'Font', type: 'text', list: FONTS, optional: true },
-			{ key: 'style.fontSize', label: 'Size', type: 'range', min: 0.2, max: 3, step: 0.05, css: '--font-scale', optional: true },
+			{ key: 'style.fontSize', label: 'Character size', type: 'range', min: 0.2, max: 3, step: 0.05, css: '--font-scale', optional: true },
 			{ key: 'style.italic', label: 'Italic', type: 'checkbox', optional: true }
 		],
 		Shape: [
@@ -50,7 +59,7 @@
 			{ key: 'style.textureColor', label: 'Texture color', type: 'color', css: '--texture-color', solid: true, optional: true }
 		],
 		Outline: [
-			{ key: 'style.outline', label: 'Outline', type: 'select', options: ['white', 'black'], optional: true, none: 'none' },
+			{ key: 'style.outline', label: 'Outline', type: 'select', options: isHistory ? ['none', 'white', 'black'] : ['white', 'black'], optional: true, none: isHistory ? 'standard (black)' : 'none' },
 			{ key: 'style.outlineWidth', label: 'Thickness (px)', type: 'range', min: 0.5, max: 8, step: 0.5 },
 			{ key: 'style.outlineOpacity', label: 'Opacity', type: 'range', min: 0, max: 1, step: 0.05 }
 		],
@@ -196,7 +205,7 @@
 	}
 
 	function yamlLines(settings, indent = '') {
-		return Object.entries(settings).flatMap(([name, value]) => (name === 'style' || name === 'colors'
+		return Object.entries(settings).flatMap(([name, value]) => (['style', 'colors', 'history'].includes(name)
 			? [`${indent}${name}:`, ...yamlLines(value, `${indent}  `)]
 			: [`${indent}${name}: ${yamlValue(value)}`]));
 	}
@@ -205,7 +214,7 @@
 		return [
 			'# Settings for the overlay, saved from the settings panel in index.html. Put this file in the',
 			'# project folder as config.yaml, then: python scripts/build_config.py --run',
-			'# null: as the theme has it. What each setting means: README.md, "Settings".',
+			'# null: as the theme has it. What each setting means: docs/settings.md.',
 			'',
 			...yamlLines(config),
 			''
@@ -236,10 +245,12 @@
 		make('summary', { textContent: 'Settings' }),
 		make('div', { className: 'panel-groups' }, ...Object.entries(GROUPS).map(([title, settings]) => make('section', {},
 			make('h2', { textContent: title }), ...settings.map(drawRow),
-			...(title === 'Background' ? [make('p', { textContent: 'Blur shows only in OBS; its strength is in the source’s properties.' })] : [])))),
+			...(title === 'Background' ? [make('p', { textContent: 'Blur shows only in OBS; its strength is in the source’s properties.' })] : []),
+			...(title === 'History' ? [make('p', { textContent: 'Press keys to fill the list. It lists the keys of the layout.' })] : [])))),
 		make('div', { className: 'panel-actions' },
 			make('button', { type: 'button', textContent: 'Download config.yaml', onclick: download }),
 			make('button', { type: 'button', textContent: 'Copy as YAML', onclick: copy }),
+			make('a', { href: isHistory ? '?' : '?view=history', textContent: isHistory ? 'Show the keyboard' : 'Show the action history' }),
 			status));
 
 	// what happens in the panel is not input for the overlay (src/demo-input.js listens on window)

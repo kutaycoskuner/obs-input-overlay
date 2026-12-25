@@ -15,7 +15,7 @@ window.OVERLAY_CONFIG = {
 		"font": null,
 		"fontSize": null,
 		"background": null,
-		"texture": "stone.svg",
+		"texture": "card.webp",
 		"textureSize": 4,
 		"textureColor": null,
 		"outline": null,
@@ -31,6 +31,11 @@ window.OVERLAY_CONFIG = {
 		}
 	},
 	"labels": {},
+	"history": {
+		"unit": 44,
+		"lines": 8,
+		"seconds": 4
+	},
 	"unit": 64,
 	"margin": null,
 	"wheelMs": 150

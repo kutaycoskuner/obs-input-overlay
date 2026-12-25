@@ -27,6 +27,7 @@
 	--pressed-text: #04121f;
 	--radius: 0.1;
 	--margin: 0.45;
+	--line-board: none; /* the sky is behind all lines (action history) */
 	--font: "Overlay Oxanium", "Bahnschrift", sans-serif;
 	--glow: color-mix(in srgb, var(--line) 35%, transparent);
 	font-weight: 500;

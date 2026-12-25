@@ -6,13 +6,15 @@
   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
                     Check outputs before relying on them.
 
-  index.html: the keyboard and mouse overlay, shown in OBS by our addon (addon/).
+  index.html: the keyboard and mouse overlay, or the action history, shown in OBS by our addon
+  (addon/).
   Opens as a local file: plain script tags only (fetch and ES modules are blocked on file://).
   Loads config.js first, then the theme it names, then the keymap and the scripts in order.
   In OBS the addon's events drive it (src/obs-input.js); in a normal browser it runs as a
   preview, driven by the page's own keys and mouse (src/demo-input.js), with a settings panel
   (src/settings-panel.js).
-  ?theme=<name> in the address shows another theme without changing the settings.
+  ?theme=<name> in the address shows another theme without changing the settings; ?view=history
+  the action history (src/history.js instead of src/overlay.js). In OBS the addon says which.
   In OBS, settings made in the source's properties go on top of config.js. The addon sends them
   as CSS, which OBS adds once this page has loaded, so drawing waits for it.
   config.js is generated: the settings are in config.yaml (scripts/build_config.py).
@@ -32,7 +34,8 @@
 			// names become file paths, so only plain file names are accepted
 			const fileName = (name) => (/^[\w-]+$/.test(name || '') ? name : null);
 
-			const asked = new URLSearchParams(location.search).get('theme');
+			const address = new URLSearchParams(location.search);
+			const asked = address.get('theme');
 			if (fileName(asked)) config.theme = asked;
 
 			function addStylesheet(href) {
@@ -84,11 +87,16 @@
 			}
 
 			const keymap = `keymaps/${fileName(config.keymap) || 'default'}.js`;
-			async function start({ style, ...settings }) {
+			async function start({ style, history, view = address.get('view'), ...settings }) {
 				Object.assign(config, settings);
 				config.style = { ...config.style, ...style };
+				config.history = { ...config.history, ...history };
+				const isHistory = view === 'history';
+				window.OverlayPage.isHistory = isHistory;
+				if (isHistory) await addStylesheet('css/history.css');
 				if (!(await loadTheme(config.theme))) await loadTheme('minimal'); // drawing reads the theme
-				const scripts = [keymap, 'src/keyboards.js', 'src/overlay.js', 'src/obs-input.js', 'src/demo-input.js'];
+				const scripts = [keymap, 'src/keyboards.js', 'src/board.js', isHistory ? 'src/history.js' : 'src/overlay.js',
+					'src/obs-input.js', 'src/demo-input.js'];
 				if (!window.obsstudio) {
 					await addStylesheet('css/settings-panel.css');
 					scripts.push('src/settings-panel.js');

@@ -1,115 +1,78 @@
-# obs-input-overlay
+<h1 align="center">
+    OBS Input Overlay
+</h1>
 
-An OBS addon for Windows that shows live key presses and mouse buttons on stream. It adds a source, **Keyboard & Mouse Overlay**, drawn by a small web page, so its look is a CSS file that can be changed without touching code.
+<p align="center">
+    An OBS addon for Windows that shows your keyboard and mouse, or a list of your last keys and clicks, live on stream.
+</p>
 
-![The overlay in the parchment theme: a full keyboard and a mouse on a torn deep blue sheet, with W and Shift lit](docs/parchment-full.webp)
+<p align="center">
+    <a href="https://kutaycoskuner.github.io/obs-input-overlay">Download page</a>
+</p>
 
-It sees the keys whichever window has the focus, opens no network port, and needs no other program or plugin. Key presses go only to the overlay's own page; nothing is stored.
+<p align="right">
+    <img alt="Version" src="https://img.shields.io/badge/Version-0.12.0-24414f" />
+    <img alt="C++17" src="https://img.shields.io/badge/C%2B%2B-17-243746" />
+    <img alt="OBS 31.1 or newer" src="https://img.shields.io/badge/OBS-31.1%2B-302e31" />
+    <img alt="Last Update" src="https://img.shields.io/github/last-commit/kutaycoskuner/obs-input-overlay" />
+</p>
 
-Inspired by [NohBoard](https://github.com/ThoNohT/NohBoard), a keyboard visualizer that runs as its own program and is captured as a window. This project aims to make that simpler: the overlay is a source inside OBS, with nothing else to start or capture. It is written from scratch and uses no NohBoard code.
+<p align="center">
+    <img alt="The overlay in the parchment theme: a full keyboard and a mouse on a torn deep blue sheet, with W and Shift lit" src="docs/parchment-full.webp" />
+    <br>
+    <sub><i>The keyboard and mouse overlay in the parchment theme</i></sub>
+</p>
 
-**Status:** works in OBS on Windows.
+<p align="center">
+    <img alt="The action history in the themes minimal, parchment and starfield: a line per action such as Ctrl + Z, Q times 3 and Shift + Left click, the newest at the bottom and lit" src="docs/history.webp" width="720" />
+    <br>
+    <sub><i>The action history in the themes minimal, parchment and starfield</i></sub>
+</p>
+
+------------------------------------------------------------------------------------------
 
 ## Features
 
 - **Live keyboard and mouse:** keys, mouse buttons and wheel light up as you use them, whichever window has the focus.
-- **All inside OBS:** one source to add, with nothing else to start or capture.
-- **Private by choice:** can show input [only in the programs you pick](#dont-show-what-you-type-elsewhere), so what you type elsewhere stays off the stream.
-- **Three themes:** `minimal`, `parchment` and `starfield`, or [your own](#make-a-theme) in a CSS file.
+- **[Action history](#action-history):** a list of your last keys, combinations and clicks, as a source of its own.
+- **All inside OBS:** nothing else to start or capture, no other plugin, no open network port.
+- **Private by choice:** can show input [only in the programs you pick](#dont-show-what-you-type-elsewhere), so what you type elsewhere stays off the stream. Key presses go only to the overlay's own page and are never saved.
+- **Three themes:** `minimal`, `parchment` and `starfield`, or [your own](docs/settings.md#make-a-theme) in a CSS file.
 - **Three layouts:** the full keyboard (ANSI or ISO, with or without numpad), a compact one, or only the left-hand side; each with or without the mouse.
-- **Your own look:** size, spacing, slant, round corners, font, italics and colors, [without writing CSS](#your-own-look).
-- **Backgrounds:** none, a color, a texture, or a [blur of the game behind it](#blur-what-is-behind-the-overlay), plus a white or black outline to keep characters readable.
+- **Your own look:** size, spacing, slant, round corners, font, italics and colors, [without writing CSS](docs/settings.md#your-own-look).
+- **Backgrounds:** none, a color, a texture, or a [blur of the game behind it](docs/settings.md#blur-what-is-behind-the-overlay), plus a white or black outline to keep characters readable.
 - **Settings where you need them:** in the source's properties in OBS, with a different look per source, or in a browser with a live preview that saves to `config.yaml`.
 - **Action labels:** a keymap can show what each key does in your game, also with Shift, Ctrl and Alt.
+
+------------------------------------------------------------------------------------------
 
 ## Download
 
 Get the newest version from the [download page](https://kutaycoskuner.github.io/obs-input-overlay) or from [Releases](https://github.com/kutaycoskuner/obs-input-overlay/releases). It needs Windows and OBS 31.1 or newer.
 
-- **Setup** (`...-setup.exe`): close OBS, run it, start OBS and add the source **Keyboard & Mouse Overlay**. It isn't signed, so Windows may warn: click **More info**, then **Run anyway**.
+- **Setup** (`...-setup.exe`): close OBS, run it, start OBS and add the source **Keyboard & Mouse Overlay** or **Action History Overlay**. It isn't signed, so Windows may warn: click **More info**, then **Run anyway**.
 - **Zip** (`...-portable.zip`): the same without a setup program; the steps are in its `README.txt`.
 
-## Try the look without OBS
+------------------------------------------------------------------------------------------
 
-Open `index.html` in a browser, then press keys, click and scroll. Under **Settings** at the bottom, change the theme, layout, characters, shape, background and colors and see the result at once.
+## Usage
 
-To keep a look, click **Download config.yaml**, replace the file in the project folder with it, and [apply it](#settings). Without that, the changes are gone after a reload.
+In OBS, click **+** in the Sources panel and add **Keyboard & Mouse Overlay** or **Action History Overlay**. They see the keys whichever window has the focus.
 
-The panel and the dark backdrop are only there in a browser; in OBS the background is transparent. Blur can only be seen in OBS.
+### Action history
 
-## Build and install
+The source **Action History Overlay** lists what you just did, the newest at the bottom. Use it alone or beside the keyboard.
 
-Needs Windows, OBS 31.1 or newer, Python 3.9 or newer, CMake 3.24 or newer, and Clang and Ninja from [MSYS2](https://www.msys2.org/). Without MSYS2, Visual Studio 2022 works too: see [below](#build-with-visual-studio).
+- **One line per action:** combinations are written together (`Ctrl + Shift + Z`), and the same action again is counted (`Q ×3`). Mouse buttons and the wheel are listed too. Shift, Ctrl, Alt or Meta alone is not.
+- **Fading:** a line fades 4 seconds after its key goes up, and there are at most 8 lines. To change that, switch on **Set the look here** in the source's properties, or edit `history` in `config.yaml`.
+- **Which keys:** it lists the keys of the chosen layout. With **Left hand only**, for example, the rest of the keyboard never appears. Switch off **Mouse** to leave out clicks and the wheel.
+- **Look:** the themes, colors, fonts and backgrounds of the keyboard work here too. A board shows only while there are lines on it; without one, each line has a dark plate behind it.
 
-1. **Install the compiler** (once), in the MSYS2 CLANG64 shell:
-
-    ```bash
-    pacman -S --needed mingw-w64-clang-x86_64-clang mingw-w64-clang-x86_64-lld mingw-w64-clang-x86_64-cmake mingw-w64-clang-x86_64-ninja
-    ```
-
-2. **Create your build settings** (once), from here on in PowerShell in the project folder. If MSYS2 isn't in `C:\msys64`, change `MSYS2_ENV` in the copy:
-
-    ```powershell
-    Copy-Item addon/CMakeUserPresets.json.example addon/CMakeUserPresets.json
-    ```
-
-3. **Close OBS, then build and install.** The first build downloads the OBS headers. Before copying anything into OBS's plugin folder, it shows what it will copy and asks:
-
-    ```powershell
-    python scripts/tasks.py --install
-    ```
-
-4. **Start OBS** and add the source **Keyboard & Mouse Overlay**.
-
-To uninstall, close OBS and delete `C:\ProgramData\obs-studio\plugins\obs-input-overlay`. If you used the setup program, uninstall it in Windows under **Apps** instead.
-
-### Other tasks
-
-```powershell
-python scripts/tasks.py            # show the help, do nothing else
-python scripts/tasks.py --build    # only compile
-python scripts/tasks.py --test     # compile, then check that the addon and the page use the same key names
-```
-
-Each task takes `--preset <name>`. Builds go to `addon/build/<preset>/`.
-
-| Preset | Used for |
-|---|---|
-| `dev-release` | default; your MSYS2 Clang, from `addon/CMakeUserPresets.json` |
-| `dev-debug` | the same with debug info, for `lldb` or Qt Creator |
-| `vs-release` | Visual Studio 2022 |
-| `release`, `debug` | the first 64-bit compiler and Ninja on `PATH` |
-
-### Make a release
-
-The setup program needs [Inno Setup](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`). This makes it and the zip in `dist/`:
-
-```powershell
-python scripts/tasks.py --installer
-```
-
-To publish a version, set `VERSION` in `addon/CMakeLists.txt`, commit and push, then push a tag with the same number. GitHub then builds both files and creates the release; a tag that doesn't match stops it:
-
-```powershell
-git tag v0.11.0
-git push origin v0.11.0
-```
-
-To try it without publishing, open **Actions > release > Run workflow** on GitHub; the files are then under **Artifacts** of that run.
-
-The download page is the `gh-pages` branch. Its buttons find the newest release by themselves.
-
-### Build with Visual Studio
-
-With Visual Studio 2022 and its *Desktop development with C++*, skip steps 1 and 2 and use:
-
-```powershell
-python scripts/tasks.py --install --preset vs-release
-```
+**It shows nothing until you add your game.** A list of keys can be read like a text, passwords included, so [Only show input in these programs](#dont-show-what-you-type-elsewhere) is switched on from the start.
 
 ### Don't show what you type elsewhere
 
-As it comes, the overlay shows every key you press in any window, **passwords included**. To limit it to your game:
+As it comes, the keyboard overlay shows every key you press in any window, **passwords included**. To limit it to your game:
 
 1. In OBS, open the source's properties and switch on **Only show input in these programs**.
 2. Under **Open now**, choose the game and click **Add it to the list**. You can also type a file name such as `ClassicUO.exe` into the list.
@@ -120,131 +83,35 @@ It goes by program, not by what you type: a password or chat typed in the game i
 
 ### If no key lights up
 
-- **Only show input in these programs** is on, and the program in front isn't in the list.
+- **Only show input in these programs** is on, and the program in front isn't in the list. In the action history it is on from the start.
 - **Only in one game:** if the game or a macro tool runs as administrator, Windows hides its input from OBS. Run OBS as administrator too.
-- **The source isn't in the list:** in OBS, open **Help → Log Files → View Current Log** and look for `obs-input-overlay`.
+- **The sources aren't in OBS's list:** in OBS, open **Help → Log Files → View Current Log** and look for `obs-input-overlay`.
 
-## Settings
+### Try the look without OBS
 
-There are three places for them:
+Open `index.html` in a browser, then press keys, click and scroll. Under **Settings** at the bottom, change the theme, layout, characters, shape, background and colors and see the result at once. **Show the action history** at the bottom switches to the list.
 
-- **In OBS**, for one source: open the source's properties and switch on **Set the look here** (theme, layout, key size, font, background), **Set character size and key shape here**, or **Set the colors here**. The overlay redraws shortly after each change. Each source has its own settings, so two scenes can have two looks.
-- **In a browser**, to try looks quickly and save one as `config.yaml`: see [above](#try-the-look-without-obs).
-- **In `config.yaml`**, for every source that doesn't set its own, and for what OBS doesn't offer: ANSI or ISO, keymap, which keys to show, and labels.
+To keep a look, click **Download config.yaml**, replace the file in the project folder with it, and [apply it](docs/settings.md). Without that, the changes are gone after a reload.
 
-Edit `config.yaml` (theme, layout, mouse, which keys to show, look, labels, size), then run this in the project folder. It checks the settings and writes `config.js`, the file the page loads:
+The panel and the dark backdrop are only there in a browser; in OBS the background is transparent. Blur can only be seen in OBS.
 
-```powershell
-python scripts/build_config.py --run
-```
+------------------------------------------------------------------------------------------
 
-Then reload the page (see [Work on it inside OBS](#work-on-it-inside-obs)). The script needs Python 3.9 or newer and PyYAML (`python -m pip install pyyaml`).
+## Docs
 
-### Themes
+- [Settings](docs/settings.md): in OBS, in a browser or in `config.yaml`
+    - [Themes](docs/settings.md#themes) and [layouts](docs/settings.md#layouts)
+    - [Action history](docs/settings.md#action-history)
+    - [Your own look](docs/settings.md#your-own-look): shape, font, colors, texture, outline
+    - [Blur what is behind the overlay](docs/settings.md#blur-what-is-behind-the-overlay)
+    - [What the keys do](docs/settings.md#what-the-keys-do): keymaps
+    - [Make a theme](docs/settings.md#make-a-theme)
+- [Development](docs/development.md): for changing the addon
+    - [Build and install](docs/development.md#build-and-install), also [with Visual Studio](docs/development.md#build-with-visual-studio)
+    - [Make a release](docs/development.md#make-a-release)
+    - [Folders](docs/development.md#folders)
 
-| `theme` | Looks like | |
-|---|---|---|
-| `minimal` | thin outlines, see-through dark keys | <img src="docs/minimal.webp" width="360" alt="The minimal theme"> |
-| `parchment` | deep blue parchment with torn edges, hand-drawn key lines, book letters | <img src="docs/parchment.webp" width="360" alt="The parchment theme"> |
-| `starfield` | starfield, glowing cyan outlines, technical letters | <img src="docs/starfield.webp" width="360" alt="The starfield theme"> |
-
-### Layouts
-
-| `layout` | Shows |
-|---|---|
-| `full` | the whole keyboard, ANSI or ISO, with or without the numpad |
-| `compact` | numbers, letters, Tab, Caps, Enter, Shift, Ctrl, Alt, Space, Esc and F1 to F4, in five short rows |
-| `left` | only the left-hand side, for games |
-
-In both short layouts, the letters sit where a real keyboard has them.
-
-In `compact` and `left`, one Shift, Ctrl and Alt key stands for both the left and the right one. `mouse: false` hides the mouse in any layout.
-
-### Your own look
-
-The `style` settings change any theme without writing CSS; `null` keeps what the theme has:
-
-```yaml
-style:
-  radius: 0.15          # round corners
-  slant: 12             # degrees; keys, characters and mouse lean
-  italic: false         # true: the characters lean, also on upright keys
-  gap: 0.08             # space between keys
-  font: "Bahnschrift"   # a font installed on your PC
-  fontSize: 1.2         # 20% larger
-  background: texture   # behind keys and mouse: none, color, texture or blur
-  texture: stone.svg    # a picture in textures/
-  textureSize: 4        # its width in keys before it repeats
-  textureColor: "#7a1f1f"   # gives the picture this color
-  outline: black        # white or black: an edge round characters and lines
-  outlineWidth: 2       # its thickness in px
-  outlineOpacity: 0.8   # 0 to 1
-  colors:               # always in quotes
-    background: "#101216d9"   # the last two digits: how solid
-    key: "#0000ff"
-    line: "white"
-    text: "white"
-    pressedKey: "#b5b08a"
-    pressedText: "black"
-```
-
-`unit` is the size of a key in pixels. In OBS, the source is always as large as the drawing. For a fixed width and height instead, switch off **Fit the size to the overlay** in the source's properties; the drawing then shrinks if it doesn't fit.
-
-A texture whose name begins with `card`, such as `card.webp`, is one sheet with its own edge and is stretched over the whole board. Other textures repeat.
-
-To color a texture, set `textureColor`. In OBS, switch on **Color the texture** under **Set the look here** and choose the color below it. It also works on the board of `parchment` and `starfield`; other colors don't change.
-
-If characters are hard to read over the game, switch on the `outline`.
-
-### Blur what is behind the overlay
-
-The addon can blur the game behind the overlay, like frosted glass. In OBS, open the source's properties:
-
-1. Move **Blur strength** to about 30; 0 turns it off.
-2. Under **Set the look here**, choose the background **Blur what is behind**. In `config.yaml` that is `background: blur`.
-
-With another background, the blur shows wherever keys or board are see-through.
-
-You see the blur in the scene, not in the small preview inside the properties window, and not in a browser. In OBS's Studio Mode, only the program side shows it. If the source has a filter, a crop or a special scaling or blending mode in the scene, OBS draws it separately and there is nothing behind it to blur.
-
-## What the keys do
-
-A keymap in `keymaps/` can give each key an action text and a colour, also for combinations with Shift, Ctrl and Alt. It uses the file format of the keyboard layout page in [imge](https://github.com/kutaycoskuner/imge); how to use a layout from there is explained at the top of `keymaps/default.js`.
-
-## Make a theme
-
-1. Create `themes/<name>.css`. Begin it with `@import "minimal.css";` and add only what should differ; `themes/starfield.css` is an example.
-2. Preview it by adding `?theme=<name>` to the page's address.
-3. To keep it, set `theme: <name>` in `config.yaml`.
-
-Use the variables listed at the top of `src/overlay.js`, as `minimal.css` does, so that the `style` settings work with your theme too.
-
-### Work on it inside OBS
-
-The installed addon has its own copy of the page. To see changes in this folder without installing again, open the source's properties, choose this folder's `index.html` as **Page**, and click **Reload the page** after each change.
-
-The classes a theme can style are listed at the top of `src/overlay.js`. Positions are in `css/base.css`.
-
-## Files
-
-| Path | What it is |
-|---|---|
-| `index.html` | the overlay page |
-| `config.yaml`, `config.js` | the settings, and the generated copy the page loads |
-| `keymaps/` | what the keys do |
-| `themes/`, `css/base.css` | looks; positions |
-| `textures/`, `fonts/` | pictures and fonts for the themes |
-| `docs/` | pictures for this README |
-| `src/keyboards.js` | key and mouse positions |
-| `src/overlay.js` | draws the overlay and shows presses |
-| `src/obs-input.js` | the addon's events, in OBS |
-| `src/demo-input.js` | the browser's own input, for use without OBS |
-| `src/settings-panel.js`, `css/settings-panel.css` | the settings panel, only in a browser |
-| `scripts/build_config.py` | turns `config.yaml` into `config.js` |
-| `scripts/tasks.py` | builds, tests and installs the addon |
-| `scripts/install_addon.py` | copies the addon and the page into OBS's plugin folder |
-| `addon/` | the OBS addon (C++): reads the input and shows the page |
-| `packaging/`, `.github/workflows/` | the setup program; the builds and releases on GitHub |
+------------------------------------------------------------------------------------------
 
 ## Contributing
 
@@ -256,6 +123,8 @@ Suggestions, themes, keymaps, bug reports and code are all welcome.
 
 Contributions are published under this project's license.
 
+------------------------------------------------------------------------------------------
+
 ## License and credits
 
 GPL-2.0, version 2 only: see [LICENSE](LICENSE).
@@ -263,4 +132,7 @@ GPL-2.0, version 2 only: see [LICENSE](LICENSE).
 - Built with the headers of [OBS Studio](https://github.com/obsproject/obs-studio) (GPL-2.0 or later), downloaded during the build.
 - Fonts: [EB Garamond](https://github.com/octaviopardo/EBGaramond12) and [Oxanium](https://github.com/sevmeyer/oxanium), under the SIL Open Font License; the license texts are in `fonts/`.
 - The key positions come from [imge](https://github.com/kutaycoskuner/imge) (MIT, same author).
-- Idea inspired by [NohBoard](https://github.com/ThoNohT/NohBoard) by ThoNohT.
+- The keyboard is inspired by [NohBoard](https://github.com/ThoNohT/NohBoard) by ThoNohT, a keyboard visualizer that runs as its own program and is captured as a window. This project aims to make that simpler: a source inside OBS.
+- The action history is inspired by [Screencast Keys](https://github.com/nutti/Screencast-Keys) by nutti, the Blender add-on that lists the keys you press.
+
+It is written from scratch and uses no code of NohBoard or Screencast Keys.

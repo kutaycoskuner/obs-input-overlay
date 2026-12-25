@@ -17,6 +17,7 @@ body {
 #stage {
 	flex: 1;
 	min-height: 0;
+	overflow: auto; /* the drawing keeps its true size (src/board.js) */
 }
 
 #settings-panel {

@@ -5,8 +5,10 @@
 //   disclaimer      : Provided as is, without warranty of any kind; use at your own risk.
 //                     Check outputs before relying on them.
 // -----------------------------------------------------------------------------------------
-// overlay-source.cpp -- the "Keyboard & Mouse Overlay" source. It holds a Browser source of its
-// own (private: not in any list) that shows our page, draws it, and passes input on to it.
+// overlay-source.cpp -- the two sources, "Keyboard & Mouse Overlay" and "Action History Overlay".
+// Each holds a Browser source of its own (private: not in any list) that shows our page, draws it,
+// and passes input on to it. They differ only in what the page shows (View), in a few settings and
+// in their start values.
 //
 // The page gets a window event "overlay-input" per input, with event.detail one of:
 //   { "type": "down" | "up", "code": "KeyW" }      { "type": "wheel", "direction": "up" | "down" }
@@ -21,7 +23,8 @@
 // reads:   /*obs-input-overlay {"layout":"compact","style":{"radius":0.15}}*/
 //
 // "Only in these programs": input is dropped here, before the page, unless the window in front
-// belongs to a listed program. When that can't be found out, nothing is shown.
+// belongs to a listed program. When that can't be found out, nothing is shown. The history starts
+// with this on, because a list of keys can be read like a text, passwords included.
 //
 // The blur is done here because the page can't see what is behind it in the scene: OBS draws the
 // sources from the bottom up, so when it is this one's turn, the canvas holds all that is behind.
@@ -68,12 +71,20 @@ constexpr char TEXTURE_COLOR[] = "texture_color";
 constexpr float SIZE_CHECK_SECONDS = 0.5f; // how often the page's size is looked at,
 constexpr float SIZE_WATCH_SECONDS = 10;   // and how long at every frame after a change
 constexpr float SETTLE_SECONDS = 0.3f; // a change restarts the page, so wait until a slider rests
+constexpr char LINES[] = "history_lines";
+constexpr char SECONDS[] = "history_seconds";
 constexpr char INSTALLED_PAGE[] = "page/index.html"; // in the addon's data folder
 
 // until the page has told its size, or without FIT: about the full keyboard with mouse at 64 px a key
 constexpr int DEFAULT_WIDTH = 1754;
 constexpr int DEFAULT_HEIGHT = 448;
+// the same for the history: 8 lines
+constexpr int DEFAULT_HISTORY_WIDTH = 286;
+constexpr int DEFAULT_HISTORY_HEIGHT = 374;
 constexpr int MAX_SIZE = 8192; // the Browser source's own limit
+
+/** What a source shows. */
+enum class View { Keyboard, History };
 
 std::string utf8(const std::wstring &text)
 {
@@ -186,10 +197,12 @@ std::string css_color(long long abgr)
 }
 
 /** The switched-on settings with the names and values of config.yaml, as JSON. */
-std::string page_settings(obs_data_t *settings)
+std::string page_settings(obs_data_t *settings, View view)
 {
 	obs_data_t *page = obs_data_create();
 	obs_data_t *style = obs_data_create();
+	if (view == View::History)
+		obs_data_set_string(page, "view", "history");
 	if (obs_data_get_bool(settings, FIT))
 		obs_data_set_bool(page, "fitSource", true);
 	if (obs_data_get_bool(settings, OWN_LOOK)) {
@@ -197,7 +210,6 @@ std::string page_settings(obs_data_t *settings)
 			obs_data_set_bool(page, name, obs_data_get_bool(settings, name));
 		for (const char *name : {"theme", "layout"})
 			obs_data_set_string(page, name, obs_data_get_string(settings, name));
-		obs_data_set_int(page, "unit", obs_data_get_int(settings, "unit"));
 		for (const char *name : {"font", "background", "texture", "outline"})
 			obs_data_set_string(style, name, obs_data_get_string(settings, name));
 		const bool colored = obs_data_get_bool(settings, COLOR_TEXTURE); // else "": the texture's own colours
@@ -205,6 +217,16 @@ std::string page_settings(obs_data_t *settings)
 				    colored ? css_color(obs_data_get_int(settings, TEXTURE_COLOR) | 0xff000000).c_str() : "");
 		for (const char *name : {"textureSize", "outlineWidth", "outlineOpacity"})
 			obs_data_set_double(style, name, obs_data_get_double(settings, name));
+		if (view == View::History) {
+			obs_data_t *history = obs_data_create();
+			obs_data_set_int(history, "unit", obs_data_get_int(settings, "unit"));
+			obs_data_set_int(history, "lines", obs_data_get_int(settings, LINES));
+			obs_data_set_double(history, "seconds", obs_data_get_double(settings, SECONDS));
+			obs_data_set_obj(page, "history", history);
+			obs_data_release(history);
+		} else {
+			obs_data_set_int(page, "unit", obs_data_get_int(settings, "unit"));
+		}
 	}
 	if (obs_data_get_bool(settings, OWN_SHAPE)) {
 		for (const char *name : {"radius", "gap", "fontSize"})
@@ -452,7 +474,7 @@ private:
 
 class OverlaySource {
 public:
-	OverlaySource(obs_data_t *settings, obs_source_t *source) : source_(source)
+	OverlaySource(obs_data_t *settings, obs_source_t *source, View view) : source_(source), view_(view)
 	{
 		update(settings);
 		listener_ = InputReader::instance().add_listener([this](const InputEvent &event) { send(event); });
@@ -482,7 +504,7 @@ public:
 		wanted_.width = static_cast<uint32_t>(obs_data_get_int(settings, WIDTH));
 		wanted_.height = static_cast<uint32_t>(obs_data_get_int(settings, HEIGHT));
 		wanted_.page = page_path(settings);
-		wanted_.css = "/*obs-input-overlay " + page_settings(settings) + "*/";
+		wanted_.css = "/*obs-input-overlay " + page_settings(settings, view_) + "*/";
 		wait_ = SETTLE_SECONDS;
 		if (!browser_)
 			apply();
@@ -688,6 +710,7 @@ private:
 	}
 
 	obs_source_t *source_;
+	const View view_;
 	obs_source_t *browser_ = nullptr; // set once, in the constructor
 	PageState wanted_; // as in the settings
 	PageState shown_;  // as the Browser source has it
@@ -724,13 +747,25 @@ void get_defaults(obs_data_t *settings)
 	obs_data_set_default_int(settings, "slant", 4);
 	obs_data_set_default_double(settings, "gap", 0.08);
 	obs_data_set_default_double(settings, "fontSize", 1);
-	obs_data_set_default_string(settings, "texture", "stone.svg");
+	obs_data_set_default_string(settings, "texture", "card.webp");
 	obs_data_set_default_double(settings, "textureSize", 4);
 	obs_data_set_default_int(settings, TEXTURE_COLOR, 0xff1f1f7a); // dark red
 	obs_data_set_default_double(settings, "outlineWidth", 2);
 	obs_data_set_default_double(settings, "outlineOpacity", 0.8);
 	for (const ColorSetting &color : COLORS)
 		obs_data_set_default_int(settings, color.id, color.start);
+}
+
+void get_history_defaults(obs_data_t *settings)
+{
+	get_defaults(settings);
+	obs_data_set_default_int(settings, WIDTH, DEFAULT_HISTORY_WIDTH);
+	obs_data_set_default_int(settings, HEIGHT, DEFAULT_HISTORY_HEIGHT);
+	obs_data_set_default_bool(settings, ONLY_PROGRAMS, true);
+	obs_data_set_default_int(settings, "unit", 44);
+	obs_data_set_default_string(settings, "outline", "black");
+	obs_data_set_default_int(settings, LINES, 8);
+	obs_data_set_default_double(settings, SECONDS, 4);
 }
 
 /** The names of the installed fonts, sorted. */
@@ -826,20 +861,25 @@ void add_program_filter(obs_properties_t *properties)
 }
 
 /** The groups that replace settings of config.yaml; limits as in scripts/build_config.py. */
-void add_look(obs_properties_t *properties, const std::string &page)
+void add_look(obs_properties_t *properties, const std::string &page, View view)
 {
 	obs_properties_t *look = obs_properties_create();
+	obs_property_t *unit = obs_properties_add_int_slider(look, "unit", "Scale (px per key)", 16, 256, 1);
+	obs_property_set_long_description(unit, "Makes all of it larger or smaller. With a fixed width and height, it never grows past the source.");
 	obs_property_t *theme = add_list(look, "theme", "Theme");
 	for (const std::string &name : page_files(page, "themes", {L".css"}, false))
 		obs_property_list_add_string(theme, name.c_str(), name.c_str());
-	obs_property_t *layout = add_list(look, "layout", "Layout");
+	if (view == View::History) {
+		obs_properties_add_int_slider(look, LINES, "Lines", 1, 30, 1);
+		obs_property_t *seconds = obs_properties_add_float_slider(look, SECONDS, "Seconds until a line fades", 0, 60, 0.5);
+		obs_property_set_long_description(seconds, "Counted from when its key goes up. 0: lines stay until newer ones push them out.");
+	}
+	obs_property_t *layout = add_list(look, "layout", view == View::History ? "Keys to list" : "Layout");
 	obs_property_list_add_string(layout, "Full keyboard", "full");
 	obs_property_list_add_string(layout, "Compact, five short rows", "compact");
 	obs_property_list_add_string(layout, "Left hand only", "left");
 	obs_properties_add_bool(look, "numpad", "Numpad (full keyboard only)");
 	obs_properties_add_bool(look, "mouse", "Mouse");
-	obs_property_t *unit = obs_properties_add_int_slider(look, "unit", "Key size (px)", 16, 256, 1);
-	obs_property_set_long_description(unit, "With a fixed width and height, keys never grow past the source.");
 	obs_property_t *font = add_list(look, "font", "Font");
 	obs_property_list_add_string(font, "As the theme has it", "");
 	for (const std::string &name : installed_fonts())
@@ -881,7 +921,7 @@ void add_look(obs_properties_t *properties, const std::string &page)
 				 colors);
 }
 
-obs_properties_t *get_properties(void *data)
+obs_properties_t *get_properties(void *data, View view)
 {
 	obs_properties_t *properties = obs_properties_create();
 	obs_property_t *page = obs_properties_add_path(properties, PAGE, "Page (empty: the installed one)", OBS_PATH_FILE,
@@ -890,7 +930,7 @@ obs_properties_t *get_properties(void *data)
 		page, "While working on a theme, choose index.html in the project folder: changes there show after a reload.");
 	obs_property_t *fit = obs_properties_add_bool(properties, FIT, "Fit the size to the overlay");
 	obs_property_set_long_description(
-		fit, "The source is as large as the drawing; Key size makes it bigger. Off: a fixed width and height.");
+		fit, "The source is as large as the drawing; Scale makes it bigger. Off: a fixed width and height.");
 	obs_property_set_modified_callback(fit, [](obs_properties_t *all, obs_property_t *, obs_data_t *settings) {
 		for (const char *name : {WIDTH, HEIGHT})
 			obs_property_set_visible(obs_properties_get(all, name), !obs_data_get_bool(settings, FIT));
@@ -903,7 +943,7 @@ obs_properties_t *get_properties(void *data)
 	obs_property_set_long_description(
 		blur, "Blurs what is behind the overlay: all of the board with the background Blur, else where keys or board are see-through.");
 	add_program_filter(properties);
-	add_look(properties, data ? overlay(data)->page() : "");
+	add_look(properties, data ? overlay(data)->page() : "", view);
 	obs_properties_add_button(properties, "reload", "Reload the page",
 				  [](obs_properties_t *, obs_property_t *, void *data) {
 					  if (data)
@@ -913,23 +953,15 @@ obs_properties_t *get_properties(void *data)
 	return properties;
 }
 
-} // namespace
-
-void register_overlay_source()
+/** What both sources have in common; the rest is in register_overlay_source. */
+obs_source_info common_info()
 {
 	obs_source_info info = {};
-	info.id = "obs_input_overlay";
 	info.type = OBS_SOURCE_TYPE_INPUT;
 	info.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_SRGB | OBS_SOURCE_DO_NOT_DUPLICATE;
 	info.icon_type = OBS_ICON_TYPE_GAME_CAPTURE;
-	info.get_name = [](void *) { return "Keyboard & Mouse Overlay"; };
-	info.create = [](obs_data_t *settings, obs_source_t *source) -> void * {
-		return new OverlaySource(settings, source);
-	};
 	info.destroy = [](void *data) { delete overlay(data); };
 	info.update = [](void *data, obs_data_t *settings) { overlay(data)->update(settings); };
-	info.get_defaults = get_defaults;
-	info.get_properties = get_properties;
 	info.get_width = [](void *data) { return overlay(data)->width(); };
 	info.get_height = [](void *data) { return overlay(data)->height(); };
 	info.video_tick = [](void *data, float seconds) { overlay(data)->tick(seconds); };
@@ -938,5 +970,30 @@ void register_overlay_source()
 		if (overlay(data)->browser())
 			callback(overlay(data)->source(), overlay(data)->browser(), param);
 	};
-	obs_register_source(&info);
+	return info;
+}
+
+} // namespace
+
+void register_overlay_source()
+{
+	obs_source_info keyboard = common_info();
+	keyboard.id = "obs_input_overlay"; // saved in every scene that has one: never change it
+	keyboard.get_name = [](void *) { return "Keyboard & Mouse Overlay"; };
+	keyboard.create = [](obs_data_t *settings, obs_source_t *source) -> void * {
+		return new OverlaySource(settings, source, View::Keyboard);
+	};
+	keyboard.get_defaults = get_defaults;
+	keyboard.get_properties = [](void *data) { return get_properties(data, View::Keyboard); };
+	obs_register_source(&keyboard);
+
+	obs_source_info history = common_info();
+	history.id = "obs_input_history"; // the same
+	history.get_name = [](void *) { return "Action History Overlay"; };
+	history.create = [](obs_data_t *settings, obs_source_t *source) -> void * {
+		return new OverlaySource(settings, source, View::History);
+	};
+	history.get_defaults = get_history_defaults;
+	history.get_properties = [](void *data) { return get_properties(data, View::History); };
+	obs_register_source(&history);
 }
